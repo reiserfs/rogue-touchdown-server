@@ -1,0 +1,44 @@
+# Rogue Touchdown dedicated server. Beside the server zips and the Dockerfile:
+#   VERSION=0.25.1 docker compose up -d --build
+# Every option is optional; empty = the game's default. The README explains them.
+services:
+  rogue-server:
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:?set VERSION to the release, e.g. 0.25.1}
+    image: rogue-touchdown-server:${VERSION}
+    restart: unless-stopped
+    ports:
+      # The query port is the game port + 1; change both together with PORT.
+      - "27015:27015/udp"
+      - "27016:27016/udp"
+    environment:
+      PORT: "27015"
+      BOTS: "3"              # bots per team, 0..5
+      SCORE: ""              # points to win (50 at least)
+      MISSILES: "false"      # true: AIM-9, AGM-65 and bombs on the spawn screen
+      TIME: ""               # 0 day, 1 night, 2 dawn
+      WEATHER: ""            # 0 clear, 1 light rain, 2 storm, 3 snow, 4 dynamic, 5 random each match
+      MAX_RANK: ""           # 2..6
+      RANK_UNLOCK: "false"   # true: ranks open with each pilot's points in the match
+      MODE: ""               # 0 TEAM DEATHMATCH, 1 DOTAIR
+      MAPS: ""               # rotation, e.g. cidade_dividida,arena
+      MATCHES_PER_MAP: ""
+      SERVER_NAME: "My Room"
+      MOTD: ""
+      ANNOUNCE: "false"      # true: on the game's server list (needs SERVER_TOKEN)
+      SERVER_TOKEN: ""       # rts_... server token from your account
+      ADMIN_PASSWORD: ""     # remote admin (/rcon login); empty = no remote admin
+      EXPORT_STATS: ""       # e.g. http://rogue-stats:8080/api/matches
+      STATS_KEY: ""
+      STATS_PAGE: ""
+    volumes:
+      - rogue-data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+
+volumes:
+  rogue-data:

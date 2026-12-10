@@ -1,0 +1,9 @@
+# Never commit the server builds: they are published as release files, not in the repository.
+*.zip
+*.pck
+*.x86_64
+*.arm64
+rogue-server
+SHA256SUMS.txt
+.env
+admin_password

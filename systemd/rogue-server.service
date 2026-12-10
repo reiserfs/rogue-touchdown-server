@@ -1,0 +1,14 @@
+# ~/.config/systemd/user/rogue-server.service (a systemd user service of the "rogue" user)
+[Unit]
+Description=Rogue Touchdown dedicated server
+After=network-online.target
+
+[Service]
+EnvironmentFile=-%h/rogue/server.env
+ExecStart=%h/rogue/rogue-server --headless -- --server --port=27015 $BOTS $SCORE $MISSILES $TIME $WEATHER $MAX_RANK $RANK_UNLOCK $MODE $MAPS $MATCHES_PER_MAP ${NAME} $ANNOUNCE $TOKEN ${MOTD} $ADMIN
+Restart=always
+RestartSec=5
+MemoryMax=3G
+
+[Install]
+WantedBy=default.target
