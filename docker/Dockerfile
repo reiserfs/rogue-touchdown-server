@@ -2,8 +2,8 @@
 # Rogue Touchdown dedicated server, built from the release's server zips. Put
 # RogueTouchdown-server-<version>-linux-x86_64.zip and/or -linux-arm64.zip beside this file, then:
 #
-#   docker build --build-arg VERSION=0.25.1 -t rogue-touchdown-server:0.25.1 .
-#   docker buildx build --platform linux/amd64,linux/arm64 --build-arg VERSION=0.25.1 -t ... .
+#   docker build --build-arg VERSION=1.0.0 -t rogue-touchdown-server:1.0.0 .
+#   docker buildx build --platform linux/amd64,linux/arm64 --build-arg VERSION=1.0.0 -t ... .
 #
 # Options are environment variables (the entrypoint below turns them into the command line);
 # docker-compose.yml lists them all.

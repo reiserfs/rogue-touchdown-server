@@ -13,7 +13,9 @@ arquitetura, publicado a cada versão.
 
 ## Requisitos
 
-- Linux em x86_64 (PC, VPS comum) ou ARM64 (Raspberry Pi 4/5 com sistema de 64 bits, Ampere da Oracle Cloud, AWS Graviton).
+- Linux em x86_64 (PC, VPS comum) ou ARM64 (Raspberry Pi 4/5 com sistema de 64 bits, Ampere da Oracle Cloud, AWS Graviton),
+  com glibc 2.35 ou mais nova no x86_64 (Debian 12, Ubuntu 22.04 ou posteriores) ou 2.34 no ARM64 (Debian 12, Ubuntu
+  22.04, Raspberry Pi OS Bookworm, Oracle Linux 9 ou posteriores). A imagem Docker traz a sua.
 - Uns 600 MB de RAM livres e um núcleo de CPU por sala.
 - Portas UDP 27015 e 27016 acessíveis pela internet (veja [Firewall](#firewall)).
 - **O servidor e os jogadores precisam estar na mesma versão do jogo.**
@@ -62,8 +64,8 @@ No ARM64 o executável é `RogueTouchdown-server.arm64`. As opções do jogo vã
 | `--matches-per-map=N` | Partidas terminadas em cada mapa antes do próximo (padrão 1). |
 | `--server-name="…"` | Nome na lista de servidores. |
 | `--motd="…"` | Mensagem que cada jogador recebe ao entrar. |
-| `--announce` | Põe o servidor na lista de servidores do jogo (precisa do `--server-token`). |
-| `--server-token=rts_…` | O token de servidor que o `--announce` usa, da sua conta de Rogue Touchdown. |
+| `--announce` | Põe o servidor na lista de servidores do jogo. Não precisa de conta: veja [A lista de servidores](#a-lista-de-servidores). |
+| `--server-token=rts_…` | Opcional: anuncia o servidor no nome de uma conta de Rogue Touchdown. |
 | `--admin-password-file=CAMINHO` | Arquivo com a senha do admin remoto (veja [Admin remoto](#admin-remoto)). Sem ele não há admin remoto. |
 | `--guests` | Aceita jogadores sem conta do launcher, com o nome que digitaram. Só para LAN e testes. |
 
@@ -137,7 +139,24 @@ ou ajuste o `docker-compose.yml` e rode `VERSION=<versão> docker compose up -d 
 - O `HEALTHCHECK` pergunta à porta de consulta, como a lista de servidores: `docker ps` mostra `healthy`.
 - Imagem multi-arquitetura: `docker buildx build --platform linux/amd64,linux/arm64 ...` com os dois zips na pasta.
 
-## Admin remoto
+## A lista de servidores
+
+Aparecer na lista é opcional: sem `--announce` a sala continua aberta para quem tem o endereço (os jogadores
+entram pelo IP), só não aparece na lista do jogo.
+
+Com `--announce`, o servidor se põe na lista sem conta e sem cadastro. Na primeira vez que roda ele gera a própria
+chave aleatória e a guarda na pasta de dados dele (`server_key.txt`, em
+`~/.local/share/godot/app_userdata/Rogue Touchdown/`, ou no volume `/data` no Docker); o log mostra o id da chave,
+nunca a chave. A lista:
+
+- pega o endereço do servidor da própria conexão, então uma chave só põe na lista a máquina em que roda;
+- prende o endereço e a porta à primeira chave que os anuncia, então ninguém toma nem tira a sua entrada enquanto
+  o seu servidor continuar se anunciando (a cada minuto; uma entrada 3 minutos sem aviso sai da lista);
+- aceita até 8 servidores na lista por endereço.
+
+**Guarde o `server_key.txt` em segredo e faça backup** se quiser a mesma identidade depois de reinstalar. Se ele
+vazar, apague e reinicie: o servidor gera outro.
+
 
 No jogo, `~` abre o console. Numa sala com admin remoto, `/rcon login <senha>` (a senha não trafega: o servidor
 manda um desafio e o jogo responde com um HMAC dele) e depois `/rcon <comando>`. `/rcon help` lista todos. Os
@@ -178,8 +197,10 @@ No Docker, gere a imagem de novo com a nova `VERSION` e recrie o container.
 
 ## Problemas comuns
 
-- **A sala não aparece na lista:** confira `--announce` e `--server-token`, e se a porta UDP 27016 (consulta) está
-  aberta de fora, no firewall e nas regras de rede da nuvem.
+- **A sala não aparece na lista:** confira o `--announce`, as linhas `[net]` do log (dizem se a lista aceitou o
+  servidor) e se a porta UDP 27016 (consulta) está aberta de fora, no firewall e nas regras de rede da nuvem.
+- **"Outro servidor já anuncia este endereço e porta":** outra chave anunciou a mesma porta nesta máquina há menos
+  de 3 minutos, por exemplo uma cópia do servidor com outra pasta de dados. Pare a cópia ou use outra `--port`.
 - **Ninguém consegue entrar:** os jogadores precisam da mesma versão do servidor, e a porta UDP 27015 aberta.
 - **"ENTRE PELO LAUNCHER PARA JOGAR ONLINE":** o jogador abriu o jogo sem o launcher, ou não tem conta.
 - **Logs:** `journalctl --user -u rogue-server -f`, ou `docker logs -f rogue-server`. Mostram quem entrou, quem foi

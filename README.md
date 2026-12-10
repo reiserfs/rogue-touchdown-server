@@ -20,13 +20,16 @@ executable per architecture, published with each release.
 - [Firewall](#firewall)
 - [As a service (systemd)](#as-a-service-systemd)
 - [Docker](#docker)
+- [The server list](#the-server-list)
 - [Remote admin](#remote-admin)
 - [Updating](#updating)
 - [Troubleshooting](#troubleshooting)
 
 ## Requirements
 
-- Linux on x86_64 (PC, ordinary VPS) or ARM64 (Raspberry Pi 4/5 with a 64-bit OS, Oracle Cloud Ampere, AWS Graviton).
+- Linux on x86_64 (PC, ordinary VPS) or ARM64 (Raspberry Pi 4/5 with a 64-bit OS, Oracle Cloud Ampere, AWS Graviton),
+  with glibc 2.35 or newer on x86_64 (Debian 12, Ubuntu 22.04 or later) or 2.34 on ARM64 (Debian 12, Ubuntu 22.04,
+  Raspberry Pi OS Bookworm, Oracle Linux 9 or later). The Docker image brings its own.
 - About 600 MB of free RAM and one CPU core per room.
 - UDP ports 27015 and 27016 reachable from the internet (see [Firewall](#firewall)).
 - **The server and the players must run the same game version.**
@@ -76,8 +79,8 @@ On ARM64 the executable is `RogueTouchdown-server.arm64`. The game's options go 
 | `--matches-per-map=N` | Matches finished on each map before the next one (default 1). |
 | `--server-name="…"` | Name on the server list. |
 | `--motd="…"` | Message every player gets on joining. |
-| `--announce` | Puts the server on the game's server list (needs `--server-token`). |
-| `--server-token=rts_…` | The server token that `--announce` uses, from your Rogue Touchdown account. |
+| `--announce` | Puts the server on the game's server list. No account needed: see [The server list](#the-server-list). |
+| `--server-token=rts_…` | Optional: announces the server in the name of a Rogue Touchdown account. |
 | `--admin-password-file=PATH` | File holding the remote admin password (see [Remote admin](#remote-admin)). Without it there is no remote admin. |
 | `--guests` | Accepts players without a launcher account, under the name they typed. For LAN games and tests only. |
 
@@ -151,7 +154,24 @@ or edit `docker-compose.yml` and run `VERSION=<version> docker compose up -d --b
 - The `HEALTHCHECK` asks the query port, as the server list does: `docker ps` shows `healthy`.
 - Multi-architecture image: `docker buildx build --platform linux/amd64,linux/arm64 ...` with both zips in the folder.
 
-## Remote admin
+## The server list
+
+Listing is optional: without `--announce` the room is still open to anyone who has its address (players join
+by IP), it just isn't on the game's list.
+
+With `--announce`, the server puts itself on the list with no account and no sign-up. On its first start it makes
+its own random key and keeps it in its data folder (`server_key.txt`, under
+`~/.local/share/godot/app_userdata/Rogue Touchdown/`, or in the `/data` volume under Docker); the log shows the key's
+id, never the key. The list:
+
+- takes the server's address from the connection itself, so a key can only list the machine it runs on;
+- ties the address and port to the first key that announces them, so no one else can take over or remove your
+  entry while your server keeps announcing (every minute; an entry that goes 3 minutes without one is dropped);
+- allows up to 8 listed servers per address.
+
+**Keep `server_key.txt` private and back it up** if you want the same identity after reinstalling. If it leaks,
+delete it and restart: the server makes a new one.
+
 
 In the game, `~` opens the console. In a room with remote admin, type `/rcon login <password>` (the password never
 travels: the server sends a challenge and the game answers with an HMAC of it), then `/rcon <command>`.
@@ -192,8 +212,12 @@ With Docker, build the image again with the new `VERSION` and recreate the conta
 
 ## Troubleshooting
 
-- **The room isn't on the server list:** check `--announce` and `--server-token`, and that UDP 27016 (the query port)
-  is open from outside, in the firewall and in the cloud's network rules.
+- **The room isn't on the server list:** check `--announce`, the log's `[net]` lines (they say whether the list
+  accepted the server), and that UDP 27016 (the query port) is open from outside, in the firewall and in the cloud's
+  network rules.
+- **"Outro servidor já anuncia este endereço e porta" (another server already announces this address and port):** another key announced the same port on this
+  machine less than 3 minutes ago, for example a copy of the server started with a different data folder. Stop it,
+  or use another `--port`.
 - **Players can't join:** they need the same game version as the server, and UDP 27015 open.
 - **"ENTRE PELO LAUNCHER PARA JOGAR ONLINE":** the player started the game without the launcher, or has no account.
 - **Logs:** `journalctl --user -u rogue-server -f`, or `docker logs -f rogue-server`. They show who joined, who was

@@ -1,12 +1,12 @@
 # Rogue Touchdown dedicated server. Beside the server zips and the Dockerfile:
-#   VERSION=0.25.1 docker compose up -d --build
+#   VERSION=1.0.0 docker compose up -d --build
 # Every option is optional; empty = the game's default. The README explains them.
 services:
   rogue-server:
     build:
       context: .
       args:
-        VERSION: ${VERSION:?set VERSION to the release, e.g. 0.25.1}
+        VERSION: ${VERSION:?set VERSION to the release, e.g. 1.0.0}
     image: rogue-touchdown-server:${VERSION}
     restart: unless-stopped
     ports:
