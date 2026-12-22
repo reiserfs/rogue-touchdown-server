@@ -58,6 +58,7 @@ No ARM64 o executável é `RogueTouchdown-server.arm64`. As opções do jogo vã
 | `--weather=0..5` | 0 limpo, 1 chuva fraca, 2 tempestade, 3 neve, 4 dinâmico (começa limpo e a cada 5 min muda entre limpo, chuva fraca e tempestade), 5 aleatório a cada partida. |
 | `--max-rank=2..6` | Rank máximo das aeronaves. |
 | `--rank-unlock` | Ranks liberados pelos pontos de cada piloto na partida. |
+| `--pad-assist` | Permite a trava do canhão (MIRA ASSISTIDA) a quem joga no gamepad ou na tela de toque. Desligada por padrão. |
 | `--mode=0\|1` | 0 TEAM DEATHMATCH, 1 DEFENSE OF THE AIRSPACE (DotAir). |
 | `--map=ID` | Um mapa só, do modo escolhido (padrão: o primeiro mapa do modo). |
 | `--maps=a,b,c` | Rotação de mapas. DotAir: `cidade_dividida`, `corredores_da_morte`, `rei_dos_mares`. TEAM DEATHMATCH: `arena`, `selva_de_pedra`, `guerra_do_petroleo`. A rotação pode misturar modos; `modo:mapa` escolhe o modo quando preciso. |
@@ -157,6 +158,7 @@ nunca a chave. A lista:
 **Guarde o `server_key.txt` em segredo e faça backup** se quiser a mesma identidade depois de reinstalar. Se ele
 vazar, apague e reinicie: o servidor gera outro.
 
+## Admin remoto
 
 No jogo, `~` abre o console. Numa sala com admin remoto, `/rcon login <senha>` (a senha não trafega: o servidor
 manda um desafio e o jogo responde com um HMAC dele) e depois `/rcon <comando>`. `/rcon help` lista todos. Os
@@ -168,7 +170,7 @@ principais:
 | `map <mapa>` | Troca o mapa agora (todo mundo recarrega). |
 | `next`, `restart` | Próximo mapa da rotação; recomeça a partida. |
 | `rotation a,b,c`, `matches <n>` | Rotação e partidas por mapa. |
-| `set <regra> <valor>` | `bots`, `score`, `time`, `weather`, `missiles`, `gun_assist`, `max_rank`, `rank_unlock`; vale a partir da próxima partida. |
+| `set <regra> <valor>` | `bots`, `score`, `time`, `weather`, `missiles`, `gun_assist`, `pad_assist`, `max_rank`, `rank_unlock`; vale a partir da próxima partida. |
 | `weather <0..3>` | Muda o clima para todos na hora. |
 | `kick`, `ban`, `unban` | Bans pela conta e pelo IP. |
 | `say`, `motd`, `name` | Mensagem, boas-vindas, nome da sala. |

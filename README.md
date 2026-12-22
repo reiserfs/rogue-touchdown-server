@@ -73,6 +73,7 @@ On ARM64 the executable is `RogueTouchdown-server.arm64`. The game's options go 
 | `--weather=0..5` | 0 clear, 1 light rain, 2 storm, 3 snow, 4 dynamic (starts clear and every 5 min moves between clear, light rain and storm), 5 random each match. |
 | `--max-rank=2..6` | Highest aircraft rank on offer. |
 | `--rank-unlock` | Ranks open with each pilot's points in the match. |
+| `--pad-assist` | Lets players on a gamepad or touch screen use the gun lock (AIM ASSIST). Off by default. |
 | `--mode=0\|1` | 0 TEAM DEATHMATCH, 1 DEFENSE OF THE AIRSPACE (DotAir). |
 | `--map=ID` | A single map of the mode (default: the mode's first map). |
 | `--maps=a,b,c` | Map rotation. DotAir: `cidade_dividida`, `corredores_da_morte`, `rei_dos_mares`. TEAM DEATHMATCH: `arena`, `selva_de_pedra`, `guerra_do_petroleo`. A rotation may mix modes; `mode:map` picks the mode where needed. |
@@ -172,6 +173,7 @@ id, never the key. The list:
 **Keep `server_key.txt` private and back it up** if you want the same identity after reinstalling. If it leaks,
 delete it and restart: the server makes a new one.
 
+## Remote admin
 
 In the game, `~` opens the console. In a room with remote admin, type `/rcon login <password>` (the password never
 travels: the server sends a challenge and the game answers with an HMAC of it), then `/rcon <command>`.
@@ -183,7 +185,7 @@ travels: the server sends a challenge and the game answers with an HMAC of it), 
 | `map <map>` | Changes map now (everyone reloads). |
 | `next`, `restart` | Next map of the rotation; restart the match. |
 | `rotation a,b,c`, `matches <n>` | Set the rotation and matches per map. |
-| `set <rule> <value>` | `bots`, `score`, `time`, `weather`, `missiles`, `gun_assist`, `max_rank`, `rank_unlock`; applies from the next match. |
+| `set <rule> <value>` | `bots`, `score`, `time`, `weather`, `missiles`, `gun_assist`, `pad_assist`, `max_rank`, `rank_unlock`; applies from the next match. |
 | `weather <0..3>` | Changes the weather for everyone right away. |
 | `kick`, `ban`, `unban` | Bans go by account and by IP. |
 | `say`, `motd`, `name` | Message, welcome message, room name. |

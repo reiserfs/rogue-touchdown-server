@@ -1,12 +1,12 @@
 # Rogue Touchdown dedicated server. Beside the server zips and the Dockerfile:
-#   VERSION=1.0.0 docker compose up -d --build
+#   VERSION=1.3.0 docker compose up -d --build
 # Every option is optional; empty = the game's default. The README explains them.
 services:
   rogue-server:
     build:
       context: .
       args:
-        VERSION: ${VERSION:?set VERSION to the release, e.g. 1.0.0}
+        VERSION: ${VERSION:?set VERSION to the release, e.g. 1.3.0}
     image: rogue-touchdown-server:${VERSION}
     restart: unless-stopped
     ports:
@@ -27,8 +27,8 @@ services:
       MATCHES_PER_MAP: ""
       SERVER_NAME: "My Room"
       MOTD: ""
-      ANNOUNCE: "false"      # true: on the game's server list (needs SERVER_TOKEN)
-      SERVER_TOKEN: ""       # rts_... server token from your account
+      ANNOUNCE: "false"      # true: on the game's server list (no account needed)
+      SERVER_TOKEN: ""       # optional: rts_..., lists it in the name of your account
       ADMIN_PASSWORD: ""     # remote admin (/rcon login); empty = no remote admin
       EXPORT_STATS: ""       # e.g. http://rogue-stats:8080/api/matches
       STATS_KEY: ""
